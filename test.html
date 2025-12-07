@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ฝังเกม Canva (Embed) + ปุ่มขยายจอ</title>
+<style>
+  :root{
+    --bg:#f4f9fb;
+    --card:#ffffff;
+    --accent:#26a7d0;
+    --muted:#6b6f76;
+  }
+  body{
+    margin:0;
+    font-family: "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+    background:var(--bg);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+  }
+
+  .player-wrap{
+    width:100%;
+    max-width:1100px;
+    background:var(--card);
+    border-radius:14px;
+    box-shadow:0 10px 30px rgba(12,40,50,0.08);
+    padding:18px;
+    position:relative;
+  }
+
+  /* container ที่จะขอ fullscreen */
+  .player{
+    width:100%;
+    height:0;
+    padding-bottom:56.25%; /* 16:9 ratio */
+    position:relative;
+    border-radius:10px;
+    overflow:hidden;
+    background:#000;
+  }
+
+  /* actual iframe */
+  .player iframe{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    border:0;
+    display:block;
+  }
+
+  /* ปุ่มขยายจอ (มุมขวาล่างของ .player) */
+  .fs-btn{
+    position:absolute;
+    right:18px;
+    bottom:18px;
+    z-index:40;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:linear-gradient(180deg,var(--accent),#1f93b3);
+    color:white;
+    border-radius:999px;
+    padding:10px 14px;
+    font-weight:700;
+    box-shadow:0 8px 18px rgba(38,167,208,0.18);
+    cursor:pointer;
+    border:0;
+    transition:transform .14s ease, box-shadow .14s ease;
+  }
+  .fs-btn:active{ transform:scale(.98) }
+  .fs-icon{ width:18px; height:18px; display:inline-block; }
+
+  /* เมื่อ fullscreen ให้ปุ่มเด้งเล็กน้อย */
+  .is-fullscreen .fs-btn{ box-shadow:0 14px 30px rgba(10,80,120,0.28) }
+
+  /* ช่วยให้ขนาดเริ่มต้นเล็ก (พกพาสะดวก) */
+  @media (max-width:700px){
+    .player{ padding-bottom:66.6%; } /* สูงขึ้นบนมือถือ */
+    .fs-btn{ right:12px; bottom:12px; padding:9px 12px; font-size:14px; }
+  }
+
+  /* หัวเรื่องสั้นๆ */
+  .head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+  }
+  .head h2{ margin:0; font-size:20px; color:#163140; }
+  .hint{ color:var(--muted); font-size:13px }
+</style>
+</head>
+<body>
+
+  <div class="player-wrap" id="playerWrap">
+    <div class="head">
+      <h2>เล่นเกม (Canva Embed)</h2>
+      <div class="hint">เริ่มต้นเป็นหน้าต่างย่อ — กดปุ่มขยายที่มุมขวาล่างเพื่อขยายเป็นเต็มจอ</div>
+    </div>
+
+    <!-- container ที่จะขอ fullscreen -->
+    <div class="player" id="player">
+      <!-- ใส่ src ของ Canva embed ที่คุณให้มา -->
+      <iframe id="gameFrame"
+        src="https://www.canva.com/design/DAG5UmrS198/O5NDtSPeQ5k7elk30650aw/view?embed&fbclid=IwY2xjawOiL4JleHRuA2FlbQIxMABicmlkETE5U2lHRFVDSnJuMkd4aVJIc3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHiqOcwNto3Aw3keuGkccs_6du08j3wX0ZPTGYRhtDouvt4FMhEnDZGoZb17m_aem_XofBJBCA4_gevcoICyME2w"
+        allow="fullscreen; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+        allowfullscreen
+        loading="lazy"
+        title="Canva Game Embed"></iframe>
+
+      <!-- ปุ่มขยาย/ย่อ -->
+      <button id="fsBtn" class="fs-btn" aria-pressed="false" aria-label="ขยายเป็นเต็มจอ">
+        <svg class="fs-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 9V4h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 15v5h-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 4h-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 20v-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        ขยาย
+      </button>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const player = document.getElementById('player');
+  const fsBtn = document.getElementById('fsBtn');
+  const wrapper = document.getElementById('playerWrap');
+
+  const isFullscreenSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || document.msFullscreenEnabled);
+
+  // ถ้า Fullscreen ไม่รองรับ ให้เปลี่ยนพฤติกรรมเป็นเปิดลิงก์ในแท็บใหม่
+  if(!isFullscreenSupported){
+    fsBtn.title = 'เบราว์เซอร์ไม่รองรับการขยายแบบเต็มจอ — จะเปิดในแท็บใหม่แทน';
+  }
+
+  function enterFull(){
+    // ขอ fullscreen กับ container แทน iframe เพื่อให้ปุ่มยังมองเห็น และรวม controls
+    const el = wrapper;
+    const request = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if(request){
+      request.call(el).then(()=> {
+        wrapper.classList.add('is-fullscreen');
+        fsBtn.setAttribute('aria-pressed','true');
+        fsBtn.innerHTML = compressInner(); // เปลี่ยนไอคอนเป็นย่อ
+      }).catch(err=>{
+        // หากขอ fullscreen ผิดพลาด เปิดลิงก์ในแท็บ
+        window.open(document.getElementById('gameFrame').src, '_blank');
+      });
+    } else {
+      // fallback: เปิดในแท็บใหม่
+      window.open(document.getElementById('gameFrame').src, '_blank');
+    }
+  }
+
+  function exitFull(){
+    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if(exit){
+      exit.call(document).then(()=> {
+        wrapper.classList.remove('is-fullscreen');
+        fsBtn.setAttribute('aria-pressed','false');
+        fsBtn.innerHTML = expandInner();
+      }).catch(()=> {
+        wrapper.classList.remove('is-fullscreen');
+        fsBtn.setAttribute('aria-pressed','false');
+        fsBtn.innerHTML = expandInner();
+      });
+    } else {
+      wrapper.classList.remove('is-fullscreen');
+      fsBtn.setAttribute('aria-pressed','false');
+      fsBtn.innerHTML = expandInner();
+    }
+  }
+
+  // Icon + text helpers
+  function expandInner(){
+    return `
+      <svg class="fs-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M4 9V4h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 15v5h-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 4h-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 20v-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      ขยาย
+    `;
+  }
+  function compressInner(){
+    return `
+      <svg class="fs-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M9 4H4v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15 20h5v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 15v5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 9V4h-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      ย่อ
+    `;
+  }
+
+  // คลิกปุ่ม: toggle full
+  fsBtn.addEventListener('click', (e)=>{
+    e.preventDefault();
+    if(!isFullscreenSupported){
+      // fallback: เปิด embed ในแท็บใหม่
+      window.open(document.getElementById('gameFrame').src, '_blank');
+      return;
+    }
+    // ถ้าอยู่ fullscreen แล้วให้ย่อ
+    if(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement){
+      exitFull();
+    } else {
+      enterFull();
+    }
+  });
+
+  // ฟัง event ออกหรือเปลี่ยนโหมด full (เช่น กด ESC)
+  document.addEventListener('fullscreenchange', ()=> {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+    if(!isFs){
+      wrapper.classList.remove('is-fullscreen');
+      fsBtn.setAttribute('aria-pressed','false');
+      fsBtn.innerHTML = expandInner();
+    }
+  });
+
+  // เริ่มต้น: ปุ่มมีไอคอนขยาย
+  fsBtn.innerHTML = expandInner();
+
+})();
+</script>
+
+</body>
+</html>

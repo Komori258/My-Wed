@@ -1,0 +1,112 @@
+<all game html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Resource</title>
+
+  <style>
+    body{
+      margin:0;
+      font-family: "Segoe UI", "Noto Sans Thai", sans-serif;
+      background:#f2f6f9;
+      padding:30px;
+    }
+
+    h1{
+      font-size:34px;
+      margin-bottom:28px;
+      color:#222;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+      gap:26px;
+    }
+
+    .card{
+      background:white;
+      border-radius:16px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.1);
+      overflow:hidden;
+      cursor:pointer;
+      transition:transform .25s ease, box-shadow .25s ease;
+    }
+    .card:hover{
+      transform:translateY(-6px);
+      box-shadow:0 12px 26px rgba(0,0,0,0.16);
+    }
+
+    .thumb{
+      width:100%;
+      height:180px;
+      background:#ddd;
+      overflow:hidden;
+    }
+    .thumb img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    .info{
+      padding:14px 18px 22px;
+    }
+    .title{
+      font-size:18px;
+      font-weight:600;
+      margin-bottom:6px;
+      color:#222;
+    }
+    .desc{
+      font-size:14px;
+      color:#555;
+      line-height:1.4;
+    }
+  </style>
+
+</head>
+<body>
+
+  <h1>Interactive Resource</h1>
+
+  <div class="grid">
+
+  <!-- Card 1 -->
+  <a href="game.html" class="card" style="text-decoration:none; color:inherit;">
+    <div class="thumb">
+      <img src="dow.jpg">
+    </div>
+    <div class="info">
+      <div class="title">3D INTERACTIVE ประกอบการสอน บทที่ 17</div>
+      <div class="desc">สื่อ 3D interactive ...</div>
+    </div>
+  </a>
+
+  <!-- Card 2 -->
+  <a href="page2.html" class="card" style="text-decoration:none; color:inherit;">
+    <div class="thumb">
+      <img src="20251207_141215.jpg">
+    </div>
+    <div class="info">
+      <div class="title">3D INTERACTIVE แบบจำลองทรงกลมฟ้า</div>
+      <div class="desc">สื่อ 3D interactive ...</div>
+    </div>
+  </a>
+
+  <!-- Card 3 -->
+  <a href="page3.html" class="card" style="text-decoration:none; color:inherit;">
+    <div class="thumb">
+      <img src="20251207_141215.jpg">
+    </div>
+    <div class="info">
+      <div class="title">สื่อ INTERACTIVE เรื่อง ...</div>
+      <div class="desc">สื่อสถานการณ์จำลองแบบมีปฏิสัมพันธ์ ...</div>
+    </div>
+  </a>
+
+</div>
+
+</body>
+</html>

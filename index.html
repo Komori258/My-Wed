@@ -1,0 +1,259 @@
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carousel Center Auto 7s</title>
+  <style>
+    :root{
+      --bg:#e6f7fb;
+      --card:#28b6e8;
+      --white:#ffffff;
+      --accent:#26b0d9;
+      --dot:#cfeff9;
+      --dot-active:#ffffff;
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: linear-gradient(180deg, #0ea5bc10 0%, #06b6d433 100%);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px 16px;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:1100px;
+    }
+
+    /* Carousel window */
+    .carousel{
+      position:relative;
+      background:var(--bg);
+      padding:28px;
+      border-radius:24px;
+      box-shadow:0 10px 30px rgba(2,45,60,0.08);
+      overflow:visible;
+    }
+
+    .viewport{
+      width:100%;
+      overflow:hidden;
+      padding:18px 10px;
+    }
+
+    /* track and slides */
+    .track{
+      display:flex;
+      gap:18px;
+      transition:transform .6s cubic-bezier(.22,.9,.28,1);
+      will-change:transform;
+      align-items:center;
+      padding-bottom:18px;
+    }
+
+    .slide{
+      flex: 0 0 calc(100% - 240px);
+      min-width: calc(100% - 240px);
+      background:linear-gradient(180deg,#f6fcff 0%, #eaffff 100%);
+      border-radius:18px;
+      padding:20px;
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:flex-start;
+      box-shadow: 0 6px 18px rgba(2,45,60,0.06);
+      position:relative;
+    }
+
+    /* left card */
+   .left-card{
+  width: 100%;
+  max-width: 320px; /* ปรับขนาดสูงสุดของกรอบ */
+  aspect-ratio: 1 / 1; /* ทำให้เป็นสี่เหลี่ยมจัตุรัส */
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.left-card img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;      /* เติมเต็มกรอบตัดส่วนเกิน */
+  object-position: center; /* จัดภาพให้อยู่ตรงกลาง */
+}
+
+
+    /* dots and controls */
+    .controls{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+      padding-top:6px;
+    }
+    .dot{
+      width:12px;
+      height:12px;
+      border-radius:50%;
+      background:var(--dot);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.06);
+      cursor:pointer;
+      transition:transform .18s ease, background .18s ease;
+    }
+    .dot.active{
+      background:var(--dot-active);
+      transform:scale(1.15);
+      box-shadow:0 2px 8px rgba(2,45,60,0.12);
+    }
+
+    @media (max-width:900px){
+      .slide{ flex:0 0 calc(100% - 80px); min-width:calc(100% - 80px) }
+      .left-card{ width:140px; height:140px }
+    }
+
+    @media (max-width:560px){
+      .left-card{ display:none }
+      .slide{ flex:0 0 100%; min-width:100% }
+      .carousel{ padding:16px }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="carousel" aria-label="carousel">
+      <div class="viewport">
+        <div class="track" id="track">
+
+          <!-- Slide 1 -->
+          <div class="slide">
+            <div class="left-card"><img src="Chara1_1.WEBP" alt="thumb1"></div>
+          </div>
+
+          <!-- Slide 2 -->
+          <div class="slide">
+            <div class="left-card"><img src="game.jpg" alt="thumb2"></div>
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="slide">
+            <div class="left-card"><img src="20251207_141215.jpg" alt="thumb3"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="controls" id="dots"></div>
+    </div>
+
+    <!-- ปุ่มเกมตรงกลางด้านล่าง -->
+    <div style="margin-top: 22px; text-align: center;">
+      <a href="all game.html"
+        style="
+          display: inline-block;
+          padding: 12px 28px;
+          background: linear-gradient(180deg,#34c2e6,#26a7d0);
+          color: white;
+          border-radius: 30px;
+          font-size: 20px;
+          font-weight: 600;
+          text-decoration: none;
+          box-shadow: 0 6px 14px rgba(38,167,208,0.22);
+        ">
+        เกม
+      </a>
+    </div>
+
+    <script>
+      (function(){
+        const track = document.getElementById('track');
+        let slides = Array.from(track.children);
+        const dotsContainer = document.getElementById('dots');
+
+        const slideCount = slides.length;
+
+        const firstClone = slides[0].cloneNode(true);
+        const lastClone = slides[slides.length - 1].cloneNode(true);
+        firstClone.dataset.clone = 'true';
+        lastClone.dataset.clone = 'true';
+        track.appendChild(firstClone);
+        track.insertBefore(lastClone, track.firstChild);
+
+        const allSlides = Array.from(track.children);
+        let index = 1;
+        let isTransitioning = false;
+
+        // build dots
+        for(let i=0;i<slideCount;i++){
+          const d = document.createElement('div');
+          d.className = 'dot' + (i===0 ? ' active' : '');
+          d.dataset.idx = i+1;
+          dotsContainer.appendChild(d);
+        }
+        const dots = Array.from(dotsContainer.children);
+
+        function updateTrack(noAnim=false){
+          if(noAnim){ track.style.transition='none'; }
+          else{ track.style.transition='transform .6s cubic-bezier(.22,.9,.28,1)'; }
+
+          const w = allSlides[index].getBoundingClientRect().width;
+          track.style.transform = `translateX(${-index * w}px)`;
+
+          if(noAnim){
+            requestAnimationFrame(()=> track.style.transition='transform .6s cubic-bezier(.22,.9,.28,1)');
+          }
+        }
+
+        setTimeout(()=> updateTrack(true), 50);
+
+        function setDot(){
+          const logical = ((index - 1) % slideCount + slideCount) % slideCount;
+          dots.forEach((d,i)=> d.classList.toggle('active', i===logical));
+        }
+
+        function next(){
+          if(isTransitioning) return;
+          isTransitioning = true;
+          index++;
+          updateTrack();
+          setTimeout(()=>{
+            if(index === slideCount + 1){
+              index = 1;
+              updateTrack(true);
+            }
+            setDot();
+            isTransitioning = false;
+          },650);
+        }
+
+        dots.forEach((d,i)=>{
+          d.addEventListener('click', ()=>{
+            if(isTransitioning) return;
+            isTransitioning = true;
+            index = i+1;
+            updateTrack();
+            setTimeout(()=>{
+              setDot();
+              isTransitioning = false;
+            },650);
+          });
+        });
+
+        // autoplay 7s
+        let interval = 7000;
+        let timer = setInterval(next, interval);
+
+        const carousel = document.querySelector('.carousel');
+        carousel.addEventListener('mouseenter', ()=> clearInterval(timer));
+        carousel.addEventListener('mouseleave', ()=> { clearInterval(timer); timer = setInterval(next, interval); });
+
+      })();
+    </script>
+
+</body>
+</html>
